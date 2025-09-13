@@ -1,0 +1,181 @@
+-- Load necessary libraries
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+
+-- Create the GUI
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "mnchiisssGUI"
+ScreenGui.Parent = game:GetService("CoreGui")
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 300, 0, 400)
+MainFrame.Position = UDim2.new(0.5, -150, 0.5, -200)
+MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+MainFrame.BorderSizePixel = 2
+MainFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
+MainFrame.Parent = ScreenGui
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 50)
+Title.Position = UDim2.new(0, 0, 0, 0)
+Title.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.Text = "mnchiisss Hacks"
+Title.TextSize = 24
+Title.Font = Enum.Font.SourceSansBold
+Title.Parent = MainFrame
+
+-- Cheat Toggles
+local cheats = {
+    {"God Mode", false},
+    {"No Clip", false},
+    {"Speed Hack", false},
+    {"Infinite Jump", false},
+    {"Aura", false},
+    {"Trigger Bot", false}
+}
+
+local function createToggle(name, default)
+    local toggle = Instance.new("TextButton")
+    toggle.Size = UDim2.new(1, 0, 0, 40)
+    toggle.Position = UDim2.new(0, 0, 0, 50 + (40 * (cheats.indexOf(name) - 1)))
+    toggle.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    toggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+    toggle.Text = name
+    toggle.TextSize = 18
+    toggle.Font = Enum.Font.SourceSans
+    toggle.Parent = MainFrame
+
+    toggle.MouseButton1Click:Connect(function()
+        cheats[indexOf(name)][2] = not cheats[indexOf(name)][2]
+        toggle.BackgroundColor3 = cheats[indexOf(name)][2] and Color3.fromRGB(0, 255, 0) or Color3.fromRGB(50, 50, 50)
+    end)
+
+    return toggle
+end
+
+for _, cheat in ipairs(cheats) do
+    createToggle(cheat[1], cheat[2])
+end
+
+-- Cheat Functions
+local function godMode()
+    local player = Players.LocalPlayer
+    local character = player.Character or player.CharacterAdded:Wait()
+    local humanoid = character:WaitForChild("Humanoid")
+
+    humanoid.Health = math.huge
+    humanoid.MaxHealth = math.huge
+
+    character.HumanoidRootPart.Changed:Connect(function()
+        humanoid.Health = math.huge
+        humanoid.MaxHealth = math.huge
+    end)
+end
+
+local function noClip()
+    local player = Players.LocalPlayer
+    local character = player.Character or player.CharacterAdded:Wait()
+    local humanoid = character:WaitForChild("Humanoid")
+
+    local function noclip()
+        for _, part in ipairs(character:GetChildren()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = false
+            end
+        end
+    end
+
+    noclip()
+    RunService.RenderStepped:Connect(noclip)
+end
+
+local function speedHack()
+    local player = Players.LocalPlayer
+    local character = player.Character or player.CharacterAdded:Wait()
+    local humanoid = character:WaitForChild("Humanoid")
+
+    humanoid.WalkSpeed = 100
+end
+
+local function infiniteJump()
+    local player = Players.LocalPlayer
+    local character = player.Character or player.CharacterAdded:Wait()
+    local humanoid = character:WaitForChild("Humanoid")
+
+    local jumpPower = humanoid.JumpPower
+    local function onJump()
+        if humanoid.FloorMaterial ~= Enum.Material.Air then
+            humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+        end
+    end
+
+    UserInputService.InputBegan:Connect(function(input, gameProcessed)
+        if not gameProcessed and input.KeyCode == Enum.KeyCode.Space then
+            onJump()
+        end
+    end)
+end
+
+local function aura()
+    local player = Players.LocalPlayer
+    local character = player.Character or player.CharacterAdded:Wait()
+    local rootPart = character:WaitForChild("HumanoidRootPart")
+
+    local function createAura()
+        local aura = Instance.new("Part")
+        aura.Size = Vector3.new(5, 5, 5)
+        aura.Anchored = true
+        aura.CanCollide = false
+        aura.Transparency = 0.5
+        aura.Color = Color3.fromRGB(255, 0, 0)
+        aura.Parent = workspace
+
+        local tween = TweenService:Create(aura, TweenInfo.new(1, Enum.EasingStyle.Linear), {CFrame = rootPart.CFrame})
+        tween:Play()
+
+        RunService.RenderStepped:Connect(function()
+            aura.CFrame = rootPart.CFrame
+        end)
+    end
+
+    createAura()
+end
+
+local function triggerBot()
+    local player = Players.LocalPlayer
+    local character = player.Character or player.CharacterAdded:Wait()
+    local mouse = player:GetMouse()
+
+    mouse.Button1Down:Connect(function()
+        local target = mouse.Target
+        if target and target.Parent and target.Parent:FindFirstChild("Humanoid") then
+            local humanoid = target.Parent:FindFirstChild("Humanoid")
+            humanoid.Health = 0
+        end
+    end)
+end
+
+-- Connect cheat toggles to functions
+for _, cheat in ipairs(cheats) do
+    local toggle = MainFrame:FindFirstChild(cheat[1])
+    toggle.MouseButton1Click:Connect(function()
+        cheat[2] = not cheat[2]
+        toggle.BackgroundColor3 = cheat[2] and Color3.fromRGB(0, 255, 0) or Color3.fromRGB(50, 50, 50)
+        if cheat[2] then
+            _G[cheat[1]:lower():gsub(" ", "")]()
+        end
+    end)
+end
+
+-- Example of how to add more cheats
+function indexOf(table, value)
+    for i, v in ipairs(table) do
+        if v[1] == value then
+            return i
+        end
+    end
+    return nil
+end
